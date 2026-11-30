@@ -1,0 +1,82 @@
+{
+  "election": {
+    "name": "California 2026 General Election",
+    "date": "2026-11-03",
+    "jurisdictionOcdId": "ocd-division/country:us/state:ca"
+  },
+  "editorialNotice": "Top-two finishers from the June 2, 2026 Statewide Direct Primary, as reported by the California Secretary of State, CalMatters and the Associated Press. Before launch, re-verify every name and party against the Secretary of State's certified candidate list (https://www.sos.ca.gov/elections/candidate-information) and the county-by-county Statement of Vote. Superintendent of Public Instruction and Board of Equalization are listed as the SoS reports them; the Superintendent race is NONPARTISAN — the party shown is the candidate's public voter registration, not a ballot designation.",
+  "lastEditorialReview": "2026-10-02",
+  "verifiedAgainst": [
+    "https://calmatters.org/politics/2026/06/statewide-election-roundup/",
+    "https://en.wikipedia.org/wiki/2026_California_elections",
+    "https://www.cbsnews.com/sacramento/news/california-insurance-commissioner-primary-election-results-2026/",
+    "https://calmatters.org/education/2026/06/primary-election-california-superintendent/"
+  ],
+  "races": [
+    {
+      "office": "Governor of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Xavier Becerra", "party": "DEMOCRATIC", "currentTitle": "Former U.S. Secretary of Health & Human Services; former Attorney General of California", "editorialStatus": "verified-2026-10", "primaryPct": 28.0 },
+        { "name": "Steve Hilton", "party": "REPUBLICAN", "currentTitle": "Author and political commentator; former adviser to U.K. Prime Minister David Cameron", "editorialStatus": "verified-2026-10", "primaryPct": 24.6 }
+      ]
+    },
+    {
+      "office": "Lieutenant Governor of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Fiona Ma", "party": "DEMOCRATIC", "currentTitle": "State Treasurer of California", "editorialStatus": "verified-2026-10", "primaryPct": 19.1 },
+        { "name": "Gloria Romero", "party": "REPUBLICAN", "currentTitle": "Former State Senate Majority Leader", "editorialStatus": "verified-2026-10", "primaryPct": 17.8 }
+      ]
+    },
+    {
+      "office": "Attorney General of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Rob Bonta", "party": "DEMOCRATIC", "currentTitle": "Attorney General of California (incumbent)", "incumbent": true, "editorialStatus": "verified-2026-10", "primaryPct": 56.6 },
+        { "name": "Michael Gates", "party": "REPUBLICAN", "currentTitle": "Former Huntington Beach City Attorney; former U.S. Deputy Assistant Attorney General", "editorialStatus": "verified-2026-10", "primaryPct": 37.9 }
+      ]
+    },
+    {
+      "office": "Secretary of State of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Shirley N. Weber", "party": "DEMOCRATIC", "currentTitle": "Secretary of State of California (incumbent)", "incumbent": true, "editorialStatus": "verified-2026-10", "primaryPct": 58.7 },
+        { "name": "Donald P. Wagner", "party": "REPUBLICAN", "currentTitle": "Orange County Supervisor", "editorialStatus": "verified-2026-10", "primaryPct": 36.7 }
+      ]
+    },
+    {
+      "office": "State Treasurer of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Eleni Kounalakis", "party": "DEMOCRATIC", "currentTitle": "Lieutenant Governor of California", "editorialStatus": "verified-2026-10", "primaryPct": 36.7 },
+        { "name": "Jennifer Hawks", "party": "REPUBLICAN", "currentTitle": "Retired businesswoman", "editorialStatus": "verified-2026-10", "primaryPct": 24.0 }
+      ]
+    },
+    {
+      "office": "State Controller of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Malia M. Cohen", "party": "DEMOCRATIC", "currentTitle": "State Controller (incumbent)", "incumbent": true, "editorialStatus": "verified-2026-10", "primaryPct": 56.8 },
+        { "name": "Herb W. Morgan", "party": "REPUBLICAN", "currentTitle": "Financial advisor", "editorialStatus": "verified-2026-10", "primaryPct": 37.5 }
+      ]
+    },
+    {
+      "office": "Insurance Commissioner of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Jane Kim", "party": "DEMOCRATIC", "currentTitle": "Former San Francisco Supervisor", "editorialStatus": "verified-2026-10", "primaryPct": 27.4 },
+        { "name": "Ben Allen", "party": "DEMOCRATIC", "currentTitle": "State Senator, 24th District", "editorialStatus": "verified-2026-10", "primaryPct": 19.4 }
+      ]
+    },
+    {
+      "office": "Superintendent of Public Instruction",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "nonpartisan": true,
+      "candidates": [
+        { "name": "Sonja Shaw", "party": "REPUBLICAN", "currentTitle": "President, Chino Valley Unified School District Board (nonpartisan office)", "editorialStatus": "verified-2026-10", "primaryPct": 22.6 },
+        { "name": "Richard Barrera", "party": "DEMOCRATIC", "currentTitle": "Member, San Diego Unified School District Board (nonpartisan office)", "editorialStatus": "verified-2026-10", "primaryPct": 20.3 }
+      ]
+    }
+  ]
+}

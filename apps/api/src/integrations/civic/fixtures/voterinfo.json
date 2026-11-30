@@ -1,0 +1,42 @@
+{
+  "election": {
+    "id": "9999",
+    "name": "2026 Demo General Election",
+    "electionDay": "2026-11-03",
+    "ocdDivisionId": "ocd-division/country:us/state:ca/place:demo_city"
+  },
+  "contests": [
+    {
+      "type": "General",
+      "office": "Mayor",
+      "district": { "name": "Demo City", "scope": "cityWide", "id": "demo_city" },
+      "candidates": [
+        {
+          "name": "Alex Rivera",
+          "party": "Democratic",
+          "candidateUrl": "https://example.org/rivera",
+          "photoUrl": "https://example.org/rivera.jpg"
+        },
+        {
+          "name": "Jordan Park",
+          "party": "Republican",
+          "candidateUrl": "https://example.org/park"
+        },
+        {
+          "name": "Sam Okafor",
+          "party": "Independent",
+          "candidateUrl": "https://example.org/okafor"
+        }
+      ]
+    },
+    {
+      "type": "General",
+      "office": "City Council",
+      "district": { "name": "District 4", "scope": "cityCouncil", "id": "ccd4" },
+      "candidates": [
+        { "name": "Priya Mehta", "party": "Democratic" },
+        { "name": "Tom Ng", "party": "Republican" }
+      ]
+    }
+  ]
+}

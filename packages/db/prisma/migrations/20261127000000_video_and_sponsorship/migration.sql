@@ -1,0 +1,13 @@
+CREATE TABLE "SubmissionVideo" (
+  "submissionId" TEXT PRIMARY KEY REFERENCES "ProConSubmission"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "contentType" TEXT NOT NULL,
+  "bytes" BYTEA NOT NULL
+);
+CREATE TABLE "CampaignMessage" (
+  "candidateId" TEXT PRIMARY KEY REFERENCES "Candidate"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "sponsor" TEXT NOT NULL,
+  "message" TEXT NOT NULL,
+  "url" TEXT NOT NULL,
+  "active" BOOLEAN NOT NULL DEFAULT FALSE
+);
+ALTER TABLE "AdImpression" ADD COLUMN "sponsored" BOOLEAN NOT NULL DEFAULT FALSE;

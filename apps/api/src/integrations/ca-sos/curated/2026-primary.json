@@ -1,0 +1,74 @@
+{
+  "election": {
+    "name": "California 2026 Statewide Direct Primary",
+    "date": "2026-06-02",
+    "jurisdictionOcdId": "ocd-division/country:us/state:ca"
+  },
+  "editorialNotice": "Curated demo data. Before launch, every name and party here MUST be re-verified against the California Secretary of State's certified candidate list (https://www.sos.ca.gov/elections/candidate-information). Withdrawn candidates may still appear; recent filers may be missing.",
+  "lastEditorialReview": "2025-05-15",
+  "races": [
+    {
+      "office": "Governor of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Xavier Becerra", "party": "DEMOCRATIC", "currentTitle": "Former U.S. Secretary of Health & Human Services", "editorialStatus": "verified-2026-05" },
+        { "name": "Chad Bianco", "party": "REPUBLICAN", "currentTitle": "Riverside County Sheriff", "editorialStatus": "verified-2026-05" },
+        { "name": "Steve Hilton", "party": "REPUBLICAN", "currentTitle": "Author, former Fox News host", "editorialStatus": "verified-2026-05" },
+        { "name": "Matt Mahan", "party": "DEMOCRATIC", "currentTitle": "Mayor of San Jose", "editorialStatus": "verified-2026-05" },
+        { "name": "Katie Porter", "party": "DEMOCRATIC", "currentTitle": "Former U.S. Representative, CA-47", "editorialStatus": "verified-2026-05" },
+        { "name": "Tom Steyer", "party": "DEMOCRATIC", "currentTitle": "Environmental advocate and investor", "editorialStatus": "verified-2026-05" },
+        { "name": "Tony Thurmond", "party": "DEMOCRATIC", "currentTitle": "Superintendent of Public Instruction", "editorialStatus": "verified-2026-05" },
+        { "name": "Antonio Villaraigosa", "party": "DEMOCRATIC", "currentTitle": "Former Mayor of Los Angeles", "editorialStatus": "verified-2026-05" }
+      ]
+    },
+    {
+      "office": "Lieutenant Governor of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Editor: add Lt. Governor primary candidates", "party": "UNAFFILIATED", "editorialStatus": "placeholder" }
+      ]
+    },
+    {
+      "office": "Attorney General of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Rob Bonta", "party": "DEMOCRATIC", "currentTitle": "Attorney General of California (incumbent)", "incumbent": true, "editorialStatus": "verified-2025-05" }
+      ]
+    },
+    {
+      "office": "Secretary of State of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Shirley N. Weber", "party": "DEMOCRATIC", "currentTitle": "Secretary of State of California (incumbent)", "incumbent": true, "editorialStatus": "verified-2026-05" }
+      ]
+    },
+    {
+      "office": "State Treasurer of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Editor: add State Treasurer candidates", "party": "UNAFFILIATED", "editorialStatus": "placeholder" }
+      ]
+    },
+    {
+      "office": "State Controller of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Malia M. Cohen", "party": "DEMOCRATIC", "currentTitle": "State Controller (incumbent)", "incumbent": true, "editorialStatus": "verified-2026-05" }
+      ]
+    },
+    {
+      "office": "Insurance Commissioner of California",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Ricardo Lara", "party": "DEMOCRATIC", "currentTitle": "Insurance Commissioner (incumbent)", "incumbent": true, "editorialStatus": "verified-2025-05" }
+      ]
+    },
+    {
+      "office": "Superintendent of Public Instruction",
+      "ocdId": "ocd-division/country:us/state:ca",
+      "candidates": [
+        { "name": "Editor: add SPI candidates (Thurmond is running for Governor; this seat is open)", "party": "UNAFFILIATED", "editorialStatus": "placeholder" }
+      ]
+    }
+  ]
+}

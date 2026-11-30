@@ -1,0 +1,42 @@
+{
+  "name": "intelligent-voting",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Non-biased US voting guide with personalized recommendations and balanced pro/con submissions.",
+  "packageManager": "pnpm@9.0.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "set -a; . ./.env; set +a; pnpm --filter @iv/db prisma generate",
+    "db:migrate":  "set -a; . ./.env; set +a; pnpm --filter @iv/db prisma migrate dev",
+    "db:seed":     "set -a; . ./.env; set +a; pnpm --filter @iv/db run seed",
+    "mod:seed":    "set -a; . ./.env; set +a; pnpm --filter @iv/db exec tsx ../../scripts/seed-moderators.ts",
+    "sync:stances": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-stances-llm.ts",
+    "sync:ca":      "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-ca.ts",
+    "sync:state":   "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-all.ts",
+    "sync:calmatters": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-calmatters.ts",
+    "sync:wiki:ca-house": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-ca-house.ts",
+    "sync:wiki:ca-assembly": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-ca-assembly.ts",
+    "sync:wiki:ca-senate": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-ca-senate.ts",
+    "sync:wiki:la-mayor": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-la-mayor.ts",
+    "sync:wiki:la-elections": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-la-elections.ts",
+    "sync:wiki:candidates": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-wikipedia-candidate-details.ts",
+    "sync:congress-votes": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/sync-congress-votes.ts",
+    "merge:duplicate-races": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/merge-duplicate-races.ts",
+    "merge:duplicate-candidates": "set -a; . ./.env; set +a; pnpm --filter @iv/api exec tsx src/jobs/merge-duplicate-candidates.ts",
+    "sync:november": "./scripts/sync-november.sh"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "^5.4.0",
+    "prettier": "^3.2.0",
+    "eslint": "^8.57.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

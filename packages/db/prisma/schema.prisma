@@ -1,0 +1,455 @@
+// Intelligent Voting App — database schema.
+// See ARCHITECTURE.md §4 for the data model rationale.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+//  Elections, races, candidates
+// ============================================================
+
+enum ElectionLevel {
+  FEDERAL
+  STATE
+  LOCAL
+}
+
+enum Party {
+  DEMOCRATIC
+  REPUBLICAN
+  INDEPENDENT
+  LIBERTARIAN
+  GREEN
+  OTHER
+  UNAFFILIATED
+}
+
+model Election {
+  id            String        @id @default(cuid())
+  name          String
+  date          DateTime
+  level         ElectionLevel
+  // Open Civic Data Identifier — e.g. "ocd-division/country:us/state:ca/county:san_francisco"
+  jurisdictionOcdId String
+  races         Race[]
+
+  @@index([date])
+  @@index([jurisdictionOcdId])
+}
+
+model Race {
+  id           String     @id @default(cuid())
+  electionId   String
+  election     Election   @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  office       String     // "U.S. Senator", "Mayor", "School Board District 4"
+  district     String?    // "CA-12", "Ward 3"
+  description  String?
+  // OCDID specifically for THIS race's jurisdiction (e.g. a US House
+  // district: ocd-division/country:us/state:ca/cd:12). When set, it takes
+  // precedence over the parent Election's jurisdictionOcdId for ballot
+  // filtering — lets a single statewide Election hold many district races
+  // that only surface for users in those districts.
+  jurisdictionOcdId String?
+  candidates   Candidate[]
+  adSlots      AdSlot[]
+  ballotPicks  BallotPick[]
+
+  @@index([electionId])
+  @@index([office])
+  @@index([jurisdictionOcdId])
+}
+
+model Candidate {
+  id            String     @id @default(cuid())
+  raceId        String
+  race          Race       @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  fullName      String
+  party         Party
+  // Currently sits in this office. Set by OpenStates (current legislators)
+  // and by FEC's incumbent_challenge flag.
+  incumbent     Boolean    @default(false)
+  // Has formally filed / declared they are RUNNING in the upcoming race.
+  // Set by FEC and per-state filing scrapers; OpenStates can't tell us.
+  // `incumbent && !declared` = officeholder whose re-election status is unknown.
+  // `incumbent && declared`  = incumbent running for re-election.
+  // `!incumbent && declared` = challenger / open-seat candidate.
+  declared      Boolean    @default(true)
+  photoUrl      String?
+  campaignUrl   String?
+  bio           String?    @db.Text   // short tagline
+  longBio       String?    @db.Text   // 2–3 paragraph profile
+
+  // Personal background
+  birthYear     Int?
+  hometown      String?
+  currentTitle  String?    // e.g., "City Councilor, District 3"
+  education     String?    // free text, e.g., "BA, UC Berkeley; JD, Stanford Law"
+  // Self-declared. Stored only if candidate publicly identifies; never inferred.
+  religion      String?
+
+  priorOffices  String[]   @default([])
+  endorsements  String[]   @default([])
+  keyIssues     String[]   @default([])
+
+  // External source ids (we may have several per candidate)
+  fecCandidateId      String?
+  openStatesPersonId  String?
+  googleCivicId       String?
+
+  stances       CandidateStance[]
+  submissions   ProConSubmission[]
+  campaignMessage CampaignMessage?
+  adImpressions AdImpression[]
+  ballotPicks   BallotPick[]
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([raceId])
+  @@index([fecCandidateId])
+  @@index([openStatesPersonId])
+}
+
+// ============================================================
+//  Policy taxonomy & stances
+// ============================================================
+
+model PolicyTopic {
+  id           String   @id @default(cuid())
+  slug         String   @unique // e.g. "healthcare", "climate"
+  title        String
+  // Neutral, non-loaded description shown to users.
+  description  String   @db.Text
+  // Neutral framing of the two ends of the spectrum.
+  leftAnchor   String   // what -1 means
+  rightAnchor  String   // what +1 means
+  sortOrder    Int      @default(0)
+
+  stances      CandidateStance[]
+  preferences  UserPreference[]
+}
+
+model CandidateStance {
+  id           String      @id @default(cuid())
+  candidateId  String
+  candidate    Candidate   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  topicId      String
+  topic        PolicyTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  // -1.0 .. +1.0
+  stanceScore  Float
+  summary      String      @db.Text
+  // Each stance MUST have at least one source citation.
+  citations    StanceCitation[]
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([candidateId, topicId])
+  @@index([candidateId])
+}
+
+model StanceCitation {
+  id          String          @id @default(cuid())
+  stanceId    String
+  stance      CandidateStance @relation(fields: [stanceId], references: [id], onDelete: Cascade)
+  url         String
+  sourceLabel String          // "Candidate website", "FEC filing", "OpenStates voting record"
+  retrievedAt DateTime        @default(now())
+}
+
+// ============================================================
+//  Users & preferences
+// ============================================================
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  emailVerified DateTime?
+  name         String?
+  image        String?
+  // OCDID of where the user votes — drives ballot lookup.
+  jurisdictionOcdId String?
+  // Optional ZIP-code metadata for display + Civic lookups.
+  zipCode      String?
+  // The user's specific legislative districts. ZIP alone resolves only
+  // to state+place, not these district numbers (a single ZIP can span
+  // multiple districts at the boundary). Users pick these via the
+  // DistrictPicker after entering their ZIP. Used to filter race feed
+  // so a CD-11 voter only sees CD-11 races, not all 52 House districts.
+  congressionalDistrict Int?
+  assemblyDistrict      Int?
+  senateDistrict        Int?
+  // The free-form self-description (if user used the LLM flow) — kept so
+  // they can re-edit and re-extract without retyping. Never used for
+  // anything other than re-derivation; never shown publicly.
+  selfDescription String? @db.Text
+  // Set once the user affirms 18+. Null means blocked from preference/submission writes.
+  ageVerifiedAt DateTime?
+  createdAt    DateTime   @default(now())
+
+  preferences      UserPreference[]
+  submissions      ProConSubmission[]
+  votes            SubmissionVote[]
+  flags            ModerationFlag[]
+  decisions        ModerationDecision[]
+  moderator        Moderator?
+  ballotPicks      BallotPick[]
+
+  // NextAuth relations
+  accounts     Account[]
+  sessions     Session[]
+}
+
+// ----- NextAuth schema (https://authjs.dev/getting-started/adapters/prisma) -----
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ----- Moderation: declared political lean is required so we can enforce
+// dual sign-off across leans for any takedown. Self-declared, displayed
+// publicly on moderator profiles for transparency. -----
+enum DeclaredLean {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+model Moderator {
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  declaredLean DeclaredLean
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+
+  decisions    ModerationDecision[]
+}
+
+enum DecisionVerdict {
+  APPROVE
+  REJECT
+}
+
+model ModerationDecision {
+  id           String           @id @default(cuid())
+  submissionId String
+  submission   ProConSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  moderatorId  String
+  moderator    Moderator        @relation(fields: [moderatorId], references: [id], onDelete: Cascade)
+  reviewerId   String           // duplicate of moderator.userId for fast joins
+  reviewer     User             @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  verdict      DecisionVerdict
+  notes        String?
+  createdAt    DateTime         @default(now())
+
+  @@unique([submissionId, moderatorId])
+}
+
+model UserPreference {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topicId     String
+  topic       PolicyTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  // The user's own stance on the topic, -1..+1
+  stance      Float
+  // How important this topic is to the user, 0..1
+  weight      Float
+  // If true, a candidate who disagrees significantly on this topic (agreement < 0.5)
+  // gets their TOTAL match capped at 39 ("Weak match"), regardless of how well they
+  // align on other topics. Models real voter behavior: some topics are non-negotiable.
+  dealbreaker Boolean     @default(false)
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([userId, topicId])
+}
+
+// ============================================================
+//  Pro / Con submissions (UGC)
+// ============================================================
+
+enum SubmissionSide {
+  SUPPORT
+  OPPOSE
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Optional media attached to an argument. We store a LINK, not a file:
+// YouTube / Vimeo embeds or a direct video/audio URL. Keeps us out of the
+// object-storage + transcoding business for the MVP while still letting
+// people "upload" a video argument (host it on YouTube, paste the link).
+enum MediaKind {
+  YOUTUBE
+  VIMEO
+  VIDEO      // direct .mp4 / .webm URL
+  AUDIO      // direct .mp3 / .m4a URL
+  IMAGE      // direct image URL
+  LINK       // anything else — rendered as a preview card
+}
+
+model ProConSubmission {
+  id           String           @id @default(cuid())
+  candidateId  String
+  candidate    Candidate        @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  authorId     String
+  author       User             @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  side         SubmissionSide
+  body         String           @db.Text
+  citations    String[]         // URLs supporting the claim
+  video        SubmissionVideo?
+  mediaUrl     String?          // see MediaKind
+  mediaKind    MediaKind?
+  status       SubmissionStatus @default(PENDING)
+  upvotes      Int              @default(0)
+  downvotes    Int              @default(0)
+  createdAt    DateTime         @default(now())
+
+  votes        SubmissionVote[]
+  flags        ModerationFlag[]
+  decisions    ModerationDecision[]
+
+  @@index([candidateId, side, status])
+  @@index([candidateId, status, createdAt])
+}
+
+model SubmissionVote {
+  id            String           @id @default(cuid())
+  submissionId  String
+  submission    ProConSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  value         Int              // +1 or -1
+  createdAt     DateTime         @default(now())
+
+  @@unique([submissionId, userId])
+}
+
+model ModerationFlag {
+  id            String           @id @default(cuid())
+  submissionId  String
+  submission    ProConSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reporterId    String
+  reporter      User             @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason        String
+  createdAt     DateTime         @default(now())
+}
+
+// ============================================================
+//  Ads (fair rotation — see packages/ads)
+// ============================================================
+
+// Kept separate so list and moderation queries never load video bytes.
+model SubmissionVideo {
+  submissionId String @id
+  submission   ProConSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  contentType  String
+  bytes        Bytes
+}
+
+model CampaignMessage {
+  candidateId String @id
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  sponsor     String
+  message     String
+  url         String
+  active      Boolean @default(false)
+}
+
+model AdSlot {
+  id          String         @id @default(cuid())
+  // Ads are scoped to a race so we can guarantee equal share within it.
+  raceId      String
+  race        Race           @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  surface     String         // "candidate-detail", "ballot-summary"
+  active      Boolean        @default(true)
+  impressions AdImpression[]
+
+  @@index([raceId, surface, active])
+}
+
+// ----- Sync metadata -----
+// Records when each external data source last refreshed data for a
+// given jurisdiction. Used by the UI to show "data last refreshed X ago"
+// and by ops to track sync freshness.
+model SyncLog {
+  id            String   @id @default(cuid())
+  source        String   // "openstates" | "fec" | "civic" | etc.
+  jurisdiction  String   // state code or OCDID
+  cycle         Int?     // for cycle-bound sources like FEC
+  finishedAt    DateTime @default(now())
+  raceCount     Int      @default(0)
+  candidateCount Int     @default(0)
+  durationMs    Int?
+  errors        String?  // null if clean
+
+  @@index([source, jurisdiction, finishedAt])
+  @@index([finishedAt])
+}
+
+// ----- Saved ballot picks -----
+// The user's tentative choice for each race. Used to print/share a ballot
+// guide. Not transmitted to any election authority — purely a personal note.
+model BallotPick {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  raceId      String
+  race        Race     @relation(fields: [raceId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  savedAt     DateTime @default(now())
+
+  @@unique([userId, raceId])
+  @@index([userId])
+}
+
+model AdImpression {
+  id          String    @id @default(cuid())
+  slotId      String
+  slot        AdSlot    @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  sponsored   Boolean @default(false) // legacy rows include empty placeholder responses
+  servedAt    DateTime  @default(now())
+
+  @@index([slotId, servedAt])
+  @@index([candidateId, servedAt])
+}

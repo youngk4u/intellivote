@@ -1,0 +1,49 @@
+{
+  "election": {
+    "name": "Los Angeles City General Municipal Election — November 3, 2026",
+    "date": "2026-11-03",
+    "jurisdictionOcdId": "ocd-division/country:us/state:ca/place:los_angeles"
+  },
+  "editorialNotice": "Los Angeles city races are decided outright in the June primary when a candidate wins a majority; otherwise the top two go to a November runoff. This roster lists the November runoffs. Races NOT listed here were decided on June 2 and are not on the November ballot. Re-verify against the Los Angeles City Clerk's certified results (https://clerk.lacity.gov/elections) before launch.",
+  "lastEditorialReview": "2026-10-02",
+  "verifiedAgainst": [
+    "https://en.wikipedia.org/wiki/2026_Los_Angeles_mayoral_election",
+    "https://en.wikipedia.org/wiki/2026_Los_Angeles_elections",
+    "https://en.wikipedia.org/wiki/2026_Los_Angeles_City_Attorney_election",
+    "https://ktla.com/news/politics/los-angeles-mayor-primary-election/"
+  ],
+  "runoffs": {
+    "wiki:la-mayor-2026": {
+      "office": "Mayor of Los Angeles",
+      "candidates": ["Karen Bass", "Nithya Raman"],
+      "primaryPct": { "Karen Bass": 34.3, "Nithya Raman": 29.0 }
+    },
+    "wiki:la-2026:city-attorney": {
+      "office": "Los Angeles City Attorney",
+      "candidates": ["Marissa Roy", "John McKinney"],
+      "primaryPct": { "Marissa Roy": 43.1, "John McKinney": 28.6 }
+    },
+    "wiki:la-2026:council:cd3": {
+      "office": "Los Angeles City Council — District 3",
+      "candidates": ["Tim Gaspar", "Barri Worth Girvan"],
+      "primaryPct": { "Tim Gaspar": 46.1, "Barri Worth Girvan": 42.5 }
+    },
+    "wiki:la-2026:council:cd9": {
+      "office": "Los Angeles City Council — District 9",
+      "candidates": ["Jose Ugarte", "Estuardo Mazariegos"],
+      "primaryPct": { "Jose Ugarte": 39.4, "Estuardo Mazariegos": 26.3 }
+    }
+  },
+  "decidedInPrimary": {
+    "wiki:la-2026:city-controller": "Kenneth Mejia (63.0%)",
+    "wiki:la-2026:council:cd1": "Eunisses Hernandez (57.7%)",
+    "wiki:la-2026:council:cd5": "Katy Yaroslavsky (64.2%)",
+    "wiki:la-2026:council:cd7": "Monica Rodriguez (unopposed)",
+    "wiki:la-2026:council:cd11": "Traci Park (60.2%)",
+    "wiki:la-2026:council:cd13": "Hugo Soto-Martinez (68.5%)",
+    "wiki:la-2026:council:cd15": "Tim McOsker (76.6%)",
+    "wiki:la-2026:lausd:bd2": "Rocío Rivas (64.4%)",
+    "wiki:la-2026:lausd:bd4": "Nick Melvoin (61.6%)",
+    "wiki:la-2026:lausd:bd6": "Kelly Gonez (unopposed)"
+  }
+}

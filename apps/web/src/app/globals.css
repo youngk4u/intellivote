@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html, body { background: #f6f5ef; color: #192d28; }
+body { -webkit-font-smoothing: antialiased; }
+
+@media print {
+  body { background: #fff; }
+  header, footer, nav, .print\:hidden { display: none !important; }
+  .ivCard { box-shadow: none !important; border: 1px solid #e5e7eb; break-inside: avoid; }
+}
+
+@layer components {
+  .ivCard {
+    @apply rounded-3xl bg-surface shadow-card border border-border;
+  }
+  .ivPill {
+    @apply inline-flex items-center gap-1 rounded-full bg-accentSoft text-accent px-2.5 py-0.5 text-xs font-medium;
+  }
+  .ivPillMuted {
+    @apply inline-flex items-center gap-1 rounded-full bg-page text-muted px-2.5 py-0.5 text-xs font-medium border border-border;
+  }
+  .ivBtn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition active:scale-[0.98];
+  }
+  .ivBtnPrimary { @apply ivBtn bg-accent text-white shadow-pop hover:brightness-105; }
+  .ivBtnGhost   { @apply ivBtn bg-page text-ink border border-border hover:bg-white; }
+  .ivBtnIcon    { @apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-page text-ink border border-border hover:bg-white; }
+}
+
+.ivMast { border-top: 4px solid #155346; border-bottom: 1px solid #c6d0c6; padding: clamp(1.5rem, 5vw, 3.5rem) 0; }
+.ivTitle { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1.04; letter-spacing: -.045em; color: #173e34; }
+.ivKicker { color: #496455; font-size: .68rem; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
+.ivMast .ivTitle, header > .ivKicker + .ivTitle { margin: .7rem 0 .9rem; }
+.ivMast > p:last-of-type:not(.ivKicker) { max-width: 40rem; line-height: 1.65; color:#475c50; }
+.ivField { display: grid; gap: .35rem; font-weight: 600; font-size: .8rem; }
+.ivField input, .ivField select { width: 100%; border: 1px solid #bdcbc1; border-radius: .55rem; background: white; padding: .7rem; font-size: 1rem; font-weight: 400; }
+.comparison { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .875rem; }
+.comparison td, .comparison th { vertical-align: top; text-align: left; padding: .85rem; border: solid #d8ded5; border-width: 0 1px 1px 0; min-width: 12rem; max-width: 22rem; }
+.comparison th { background: #edf2ea; }
+.comparison tr > th:first-child { position: sticky; left: 0; min-width: 6rem; width: 7.5rem; background: #f4f6ef; }
+:focus-visible { outline: 3px solid #856821; outline-offset: 3px; }
