@@ -1,45 +1,17 @@
-"use client";
-import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { redirect } from "next/navigation";
+import { getSessionUser } from "@/auth";
+import { privateBeta } from "@/lib/private-beta";
+import { SignInForm } from "./sign-in-form";
 
-export default function SignIn() {
-  const [email, setEmail] = useState("");
-  return (
-    <div className="mx-auto max-w-sm space-y-4 rounded-lg bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-semibold">Sign in</h1>
-      <p className="text-sm text-slate-600">
-        We use sign-in only to save your preferences and prevent ballot-stuffing in pro/con votes.
-        We never sell your data and never use it for political targeting.
-      </p>
-      <button
-        onClick={() => signIn("google", { callbackUrl: "/onboard/age" })}
-        className="w-full rounded-md border px-3 py-2 text-sm hover:bg-slate-50"
-      >
-        Continue with Google
-      </button>
-      <div className="text-center text-xs text-slate-500">— or —</div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          signIn("email", { email, callbackUrl: "/onboard/age" });
-        }}
-        className="space-y-2"
-      >
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="you@example.com"
-          className="w-full rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="w-full rounded-md bg-accent px-3 py-2 text-sm font-medium text-white"
-        >
-          Send magic link
-        </button>
-      </form>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function SignInPage({ searchParams }: { searchParams: { error?: string } }) {
+  if (await getSessionUser()) redirect("/onboard/age");
+  return <main className="mx-auto max-w-md space-y-4 px-5 py-16">
+    <a href="/" className="text-sm text-accent">← Intellivote home</a>
+    {searchParams.error && <p role="alert" className="ivCard p-4">
+      {searchParams.error === "AccessDenied" ? "This account doesn’t have a beta invitation. Try your invited Google account." : "Sign-in could not be completed. Please try again."}
+    </p>}
+    <SignInForm beta={privateBeta()} />
+  </main>;
 }

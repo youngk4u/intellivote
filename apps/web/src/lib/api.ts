@@ -33,7 +33,7 @@ const noStoreFetch: typeof fetch = async (input, init) => {
 };
 
 export const api = new ApiClient({
-  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000",
+  baseUrl: process.env.IV_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000",
   getAuthToken: () => apiToken(),
   fetchImpl: noStoreFetch,
 });

@@ -1,3 +1,4 @@
+import { privateBeta } from "@/lib/private-beta";
 import { prisma } from "@iv/db";
 import { getSessionUser } from "@/auth";
 
@@ -5,6 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request, { params }: { params: { id: string } }) {
   const session = await getSessionUser();
+  if (privateBeta() && !session) return new Response(null, { status: 401 });
   const moderator = session && await prisma.moderator.findUnique({ where: { userId: session.id }, select: { active: true } });
   const video = await prisma.submissionVideo.findFirst({
     where: { submissionId: params.id, submission: { status: moderator?.active ? { in: ["APPROVED", "PENDING"] } : "APPROVED" } },

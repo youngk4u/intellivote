@@ -22,5 +22,5 @@ async function getToken(): Promise<string | null> {
 
 export const clientApi = new ApiClient({
   baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000",
-  getAuthToken: getToken,
+  getAuthToken: process.env.NEXT_PUBLIC_API_BASE_URL === "/api/guide" ? undefined : getToken,
 });

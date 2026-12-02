@@ -4,9 +4,11 @@ Intellivote is a U.S. candidate directory and personal ballot guide built with N
 
 ## Website and app
 
-The homepage at `/` uses the Web Burrito landing page published on intellivote.org. Edit `apps/web/public/landing.html` to update it. Its primary buttons open the voter dashboard at `/app`. The directory, quiz, and ballot retain their own shareable URLs.
+The homepage at `/` uses the Web Burrito landing page published on intellivote.org. Edit `apps/web/public/landing.html` to update it. Its primary buttons open the login page at `/auth/signin`. Invited testers reach the voter dashboard at `/app`. The directory, quiz, and ballot retain their own shareable URLs.
 
 The public domain currently points to the shared `webburrito-sites` Cloudflare Worker. The full app also needs the Next.js web server, Fastify API, and PostgreSQL. GitHub stores the combined source. A production deployment and domain cutover are separate steps.
+
+[Private beta deployment](infra/beta/README.md)
 
 ## Run locally
 

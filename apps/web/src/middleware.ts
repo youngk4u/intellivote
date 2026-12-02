@@ -1,3 +1,5 @@
+import { getToken } from "next-auth/jwt";
+import { invited, privateBeta } from "./lib/private-beta";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
@@ -15,7 +17,19 @@ import { NextResponse, type NextRequest } from "next/server";
  *
  * Real sign-in (NextAuth) takes precedence — see apps/web/src/auth.ts.
  */
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
+  if (privateBeta()) {
+    const path = req.nextUrl.pathname;
+    if (["/", "/landing.html", "/auth/signin"].includes(path) || path.startsWith("/api/auth/")) {
+      return NextResponse.next();
+    }
+    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+    if (token?.beta === true && invited(token.email)) return NextResponse.next();
+    if (path.startsWith("/api/") || path.startsWith("/admin/api/")) {
+      return NextResponse.json({ error: "private_beta_login_required" }, { status: 401 });
+    }
+    return NextResponse.redirect(new URL("/auth/signin", req.url));
+  }
   if (["/", "/landing.html"].includes(req.nextUrl.pathname)) return NextResponse.next();
   const existing = req.cookies.get("iv-guest-id")?.value;
   if (existing) return NextResponse.next();
@@ -51,5 +65,5 @@ export function middleware(req: NextRequest) {
 
 export const config = {
   // Skip Next internals and the auth callback routes (NextAuth handles its own cookies).
-  matcher: "/((?!_next/static|_next/image|favicon.ico|api/auth).*)",
+  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
 };

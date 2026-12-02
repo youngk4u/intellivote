@@ -1,0 +1,12 @@
+.git
+**/.git
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/.env
+**/.env.*
+**/*.log
+**/*.tsbuildinfo
+**/.intellivote-test
+**/.DS_Store

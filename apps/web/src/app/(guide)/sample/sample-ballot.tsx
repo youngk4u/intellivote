@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { score } from "@iv/recommend";
-import { TOPICS, CANDIDATES } from "../../../../../packages/types/src/sample-ballot";
+import { TOPICS, CANDIDATES } from "../../../../../../packages/types/src/sample-ballot";
 import "./sample.css";
 
 type Choice = { stance: string; weight: number };

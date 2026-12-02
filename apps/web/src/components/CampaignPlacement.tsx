@@ -14,7 +14,7 @@ export function CampaignPlacement({ slotId }: { slotId: string }) {
       observer.disconnect();
       const base = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
       void fetch(`${base}/ads/${encodeURIComponent(slotId)}/serve`, {
-        method: "POST", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal,
+        method: "POST", credentials: base.startsWith("/") ? "same-origin" : "omit", referrerPolicy: "no-referrer", signal: controller.signal,
       }).then(async res => { if (res.status === 200) setAd(await res.json()); }).catch(() => {});
     });
     if (container.current) observer.observe(container.current);

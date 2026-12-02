@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { headers } from "next/headers";
+import { SignOutButton } from "./sign-out-button";
 import { Icon } from "@/components/Icon";
 import { getSessionUser } from "@/auth";
 import { prisma } from "@iv/db";
@@ -14,26 +14,6 @@ export default async function ProfilePage() {
   const ballotCount = user
     ? await prisma.ballotPick.count({ where: { userId: user.id } })
     : 0;
-
-  // CSRF token for the sign-out form — NextAuth rejects POST /api/auth/signout
-  // without it. Fetch via its built-in JSON endpoint instead of importing
-  // server-only internals.
-  let csrfToken = "";
-  if (user) {
-    try {
-      const h = headers();
-      const host = h.get("x-forwarded-host") ?? h.get("host");
-      const proto = h.get("x-forwarded-proto") ?? "http";
-      const cookie = h.get("cookie") ?? "";
-      const res = await fetch(`${proto}://${host}/api/auth/csrf`, {
-        headers: { cookie },
-        cache: "no-store",
-      });
-      if (res.ok) csrfToken = (await res.json()).csrfToken ?? "";
-    } catch {
-      // Sign-out will still work via GET-to-signout-page fallback link below.
-    }
-  }
 
   const initial = user?.name?.charAt(0) ?? user?.email?.charAt(0) ?? "?";
 
@@ -70,19 +50,7 @@ export default async function ProfilePage() {
                 {ballotCount === 1 ? "" : "s"}
               </p>
               <div className="mt-3 flex gap-2">
-                {csrfToken ? (
-                  <form action="/api/auth/signout" method="POST">
-                    <input type="hidden" name="csrfToken" value={csrfToken} />
-                    <input type="hidden" name="callbackUrl" value="/" />
-                    <button type="submit" className="ivBtnGhost text-xs">
-                      <Icon name="x" size={14} /> Sign out
-                    </button>
-                  </form>
-                ) : (
-                  <Link href="/api/auth/signout?callbackUrl=/" className="ivBtnGhost text-xs">
-                    <Icon name="x" size={14} /> Sign out
-                  </Link>
-                )}
+                <SignOutButton />
               </div>
             </>
           ) : (

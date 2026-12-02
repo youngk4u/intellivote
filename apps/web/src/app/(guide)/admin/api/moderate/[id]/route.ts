@@ -11,7 +11,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const token = await apiToken();
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
+  const apiBase = process.env.IV_API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
   const body = await req.text();
   const res = await fetch(`${apiBase}/admin/submissions/${params.id}/decide`, {
     method: "POST",

@@ -10,6 +10,7 @@ import { type AuthOptions, getServerSession } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import EmailProvider from "next-auth/providers/email";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import { invited, privateBeta } from "@/lib/private-beta";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import jwt from "jsonwebtoken";
@@ -19,20 +20,30 @@ const SECRET = process.env.API_JWT_SECRET ?? "dev-only-shared-secret-change-in-p
 
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma) as AuthOptions["adapter"],
+  session: { strategy: privateBeta() ? "jwt" : "database" },
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
     }),
-    EmailProvider({
+    ...(privateBeta() ? [] : [EmailProvider({
       server: process.env.EMAIL_SERVER ?? "",
       from: process.env.EMAIL_FROM ?? "no-reply@intelligent-voting.local",
-    }),
+    })]),
   ],
   callbacks: {
-    async session({ session, user }) {
+    async signIn({ user, account, profile }) {
+      if (!privateBeta()) return true;
+      return account?.provider === "google" &&
+        (profile as { email_verified?: boolean } | undefined)?.email_verified === true && invited(user.email);
+    },
+    async jwt({ token, account }) {
+      if (account) token.beta = privateBeta() && account.provider === "google";
+      return token;
+    },
+    async session({ session, user, token }) {
       if (session.user) {
-        (session.user as { id?: string }).id = user.id;
+        (session.user as { id?: string }).id = privateBeta() ? (token?.beta === true ? token.sub : undefined) : user.id;
       }
       return session;
     },
@@ -47,6 +58,7 @@ export const authOptions: AuthOptions = {
      */
     async signIn({ user }) {
       try {
+        if (privateBeta()) return;
         const guestId = cookies().get("iv-guest-id")?.value;
         if (!guestId || !user?.id) return;
         const guestEmail = `guest-${guestId}@guest.intelligent-voting.local`;
@@ -105,7 +117,7 @@ export const authOptions: AuthOptions = {
   // and silently invalidates every existing session cookie. Explicit > implicit.
   secret: process.env.NEXTAUTH_SECRET,
   debug: process.env.NODE_ENV !== "production",
-  pages: { signIn: "/auth/signin" },
+  pages: { signIn: "/auth/signin", error: "/auth/signin" },
 };
 
 // Wrapped in React `cache()` — every server component calls this independently
@@ -114,7 +126,7 @@ export const authOptions: AuthOptions = {
 export const getSessionUser = cache(async () => {
   const session = await getServerSession(authOptions);
   const id = (session?.user as { id?: string } | undefined)?.id;
-  if (!id) return null;
+  if (!id || (privateBeta() && !invited(session?.user?.email))) return null;
   return prisma.user.findUnique({ where: { id } });
 });
 
@@ -145,6 +157,8 @@ export const apiToken = cache(async (): Promise<string | null> => {
   if (session) {
     return signFor(session.id, session.email, !!session.ageVerifiedAt);
   }
+
+  if (privateBeta()) return null;
 
   // Guest fallback
   const guestId = cookies().get("iv-guest-id")?.value;
