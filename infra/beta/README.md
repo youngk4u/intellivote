@@ -1,6 +1,8 @@
-# Private beta on Cloud Run
+# Intellivote private beta
 
-Deploy the root Dockerfile as one request-billed Cloud Run service. Next.js listens on the assigned port. Fastify listens on loopback inside the same instance. This lets both processes sleep together. Start with zero minimum instances, one maximum instance, one CPU and 1 GiB of memory. Review Cloud Billing and the billing account’s remaining free allowance before making the service public.
+Render runs the root Dockerfile as a Free web service named `intellivote-beta` in Virginia. Pushes to `main` trigger deployment. Next.js listens on the provider-assigned port and the Fastify API listens on loopback within the same container. Check the Events tab for the deployed commit and build result.
+
+The Cloudflare Worker serves the root domain. Its `webburrito-sites` KV namespace contains the landing record `site:intellivote.org`. Its login buttons use the absolute URL `https://intellivote-beta.onrender.com/auth/signin`. Keep the rest of that record intact when publishing the domain's landing page.
 
 Use a dedicated Neon Free project. Run Prisma migrations once per release against the direct database URL with `pnpm --filter @iv/db exec prisma migrate deploy`. Use the pooled connection for the web service. Populate a fresh database with `pnpm --filter @iv/db run seed`; import the bundled California archive with `IV_CA_SNAPSHOT_ONLY=1 IV_ELECTION_PHASE=general pnpm --filter @iv/api exec tsx src/jobs/sync-ca.ts`. Do not run migrations or seeds on web requests.
 

@@ -6,7 +6,7 @@ Intellivote is a U.S. candidate directory and personal ballot guide built with N
 
 The homepage at `/` uses the Web Burrito landing page published on intellivote.org. Edit `apps/web/public/landing.html` to update it. Its primary buttons open the login page at `/auth/signin`. Invited testers reach the voter dashboard at `/app`. The directory, quiz, and ballot retain their own shareable URLs.
 
-The public domain currently points to the shared `webburrito-sites` Cloudflare Worker. The full app also needs the Next.js web server, Fastify API, and PostgreSQL. GitHub stores the combined source. A production deployment and domain cutover are separate steps.
+The public landing page at [intellivote.org](https://intellivote.org/) is served by the shared `webburrito-sites` Cloudflare Worker. Its login buttons open the [hosted private beta](https://intellivote-beta.onrender.com/auth/signin). Render builds the web app and API from this repository’s `main` branch. The beta uses a dedicated Neon Free PostgreSQL database. Landing-page edits for the public domain are published separately to Cloudflare.
 
 [Private beta deployment](infra/beta/README.md)
 
